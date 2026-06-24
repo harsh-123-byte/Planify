@@ -1,6 +1,6 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "/api",
+  baseURL: "https://planify-backend-yysz.onrender.com/api",
 });
 export default api;
