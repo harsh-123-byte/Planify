@@ -12,21 +12,31 @@ app.use(express.json());
 app.use(cors());
 
 const mongoUrl = process.env.MONGODB_URL;
-mongoose.connect(mongoUrl, err => {
-  if (err) throw err;
-  console.log("Mongodb connected...");
-});
-
-app.use("/api/auth", authRoutes);
-app.use("/api/tasks", taskRoutes);
-app.use("/api/profile", profileRoutes);
-
-if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.resolve(__dirname, "../frontend/build")));
-  app.get("*", (req, res) => res.sendFile(path.resolve(__dirname, "../frontend/build/index.html")));
+if (!mongoUrl) {
+  console.error("MONGODB_URL is not defined. Set it in backend/.env.");
+  process.exit(1);
 }
 
-const port = process.env.PORT || 5000;
-app.listen(port, () => {
-  console.log(`Backend is running on port ${port}`);
-});
+mongoose.set("strictQuery", false);
+mongoose.connect(mongoUrl)
+  .then(() => {
+    console.log("MongoDB connected...");
+
+    app.use("/api/auth", authRoutes);
+    app.use("/api/tasks", taskRoutes);
+    app.use("/api/profile", profileRoutes);
+
+    if (process.env.NODE_ENV === "production") {
+      app.use(express.static(path.resolve(__dirname, "../frontend/build")));
+      app.get("*", (req, res) => res.sendFile(path.resolve(__dirname, "../frontend/build/index.html")));
+    }
+
+    const port = process.env.PORT || 5000;
+    app.listen(port, () => {
+      console.log(`Backend is running on port ${port}`);
+    });
+  })
+  .catch(err => {
+    console.error("Failed to connect to MongoDB:", err.message);
+    process.exit(1);
+  });
