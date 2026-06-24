@@ -8,8 +8,27 @@ const authRoutes = require("./routes/authRoutes");
 const taskRoutes = require("./routes/taskRoutes");
 const profileRoutes = require("./routes/profileRoutes");
 
+const allowedOrigins = [
+  "https://planify-frontend-k5r7.onrender.com",
+  "https://planify-backend-yysz.onrender.com",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+  "http://localhost:5000",
+  "http://127.0.0.1:5000",
+];
+
 app.use(express.json());
-app.use(cors());
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("CORS policy: origin not allowed"));
+    }
+  },
+  credentials: true,
+}));
+app.options("*", cors());
 
 const mongoUrl = process.env.MONGODB_URL;
 if (!mongoUrl) {
